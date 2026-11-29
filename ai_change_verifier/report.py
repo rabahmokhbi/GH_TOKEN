@@ -8,6 +8,7 @@ def report_markdown(report: Report) -> str:
         "## AI Change Verifier",
         "",
         f"**Comparing:** `{report.base}` -> `{report.head}`",
+        f"**Verification status: {report.verification_status}**",
         "",
         "### Changed files",
         "",

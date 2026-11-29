@@ -30,9 +30,18 @@ class Report:
     findings: list[Finding]
     test_command: str | None
     test_result: str | None
+    test_exit_code: int | None
+
+    @property
+    def verification_status(self) -> str:
+        if self.test_exit_code is None:
+            return "UNVERIFIED"
+        return "PASS" if self.test_exit_code == 0 else "FAIL"
 
     def to_dict(self) -> dict:
-        return asdict(self)
+        report = asdict(self)
+        report["verification_status"] = self.verification_status
+        return report
 
 
 def run_git(root: Path, *args: str) -> str:
@@ -141,6 +150,7 @@ def analyze(root: Path, base: str, head: str, test_command: str | None = None) -
             )
 
     test_result = None
+    test_exit_code = None
     if test_command:
         completed = subprocess.run(
             test_command,
@@ -152,8 +162,17 @@ def analyze(root: Path, base: str, head: str, test_command: str | None = None) -
             check=False,
         )
         test_result = completed.stdout.strip() or "(test command produced no output)"
+        test_exit_code = completed.returncode
         level = "info" if completed.returncode == 0 else "error"
         title = "Tests passed" if completed.returncode == 0 else "Tests failed"
         findings.append(Finding(level, title, f"Exit code: {completed.returncode}"))
+    else:
+        findings.append(
+            Finding(
+                "warning",
+                "Tests not run",
+                "No test command was configured; verification status is UNVERIFIED.",
+            )
+        )
 
-    return Report(base, head, files, findings, test_command, test_result)
+    return Report(base, head, files, findings, test_command, test_result, test_exit_code)

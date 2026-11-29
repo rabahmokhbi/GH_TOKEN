@@ -2,7 +2,7 @@
 
 AI Change Verifier is an open-source CLI and GitHub Action that produces verification evidence for code changes. It identifies changed files, likely affected tests, sensitive paths, and test command results.
 
-The goal is to provide actionable evidence rather than generic AI-generated review text.
+It reports **PASS** when the configured test command succeeds, **FAIL** when it fails, and **UNVERIFIED** when no test command is configured. In GitHub Actions, the Markdown report is automatically appended to the job summary through `GITHUB_STEP_SUMMARY`.
 
 ## Install
 
@@ -30,8 +30,11 @@ ai-change-verifier --base HEAD^ --head HEAD --format json
       --base "origin/${{ github.base_ref }}" \
       --head "${{ github.sha }}" \
       --test-command "pytest" \
-      --output ai-change-verifier.md
+      --output ai-change-verifier.md \
+      --summary "$GITHUB_STEP_SUMMARY"
 ```
+
+The test command is optional. Configure the `AI_VERIFIER_TEST_COMMAND` repository variable in the example workflow to run your project's tests; without it, the report marks the change **UNVERIFIED**.
 
 ## License
 
