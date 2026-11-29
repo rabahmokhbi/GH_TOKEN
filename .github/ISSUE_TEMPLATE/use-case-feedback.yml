@@ -1,0 +1,41 @@
+name: Share a verification use case
+description: Tell us about a real code change that was difficult to verify
+title: "[Use case]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please describe a real workflow or recent example. Do not include secrets or private code.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What was difficult to verify?
+      description: What change were you checking, and what made confidence difficult?
+      placeholder: Describe a recent example.
+    validations:
+      required: true
+  - type: textarea
+    id: workflow
+    attributes:
+      label: How do you verify it today?
+      description: Which tests, tools, or review steps do you use?
+    validations:
+      required: true
+  - type: textarea
+    id: desired
+    attributes:
+      label: What would have helped?
+      description: What is the smallest useful improvement this project could make?
+    validations:
+      required: true
+  - type: dropdown
+    id: ai-tools
+    attributes:
+      label: Do you use AI coding tools for this work?
+      options:
+        - Yes, regularly
+        - Sometimes
+        - No
+        - Prefer not to say
+    validations:
+      required: true
