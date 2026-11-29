@@ -1,0 +1,37 @@
+name: "AI Change Verifier"
+description: "Report verification evidence for pull request code changes"
+author: "AI Change Verifier"
+inputs:
+  base:
+    description: "Base revision"
+    required: false
+    default: "origin/main"
+  head:
+    description: "Head revision"
+    required: false
+    default: "HEAD"
+  test-command:
+    description: "Optional test command"
+    required: false
+  format:
+    description: "Report format: markdown or json"
+    required: false
+    default: "markdown"
+runs:
+  using: "docker"
+  image: "Dockerfile"
+  args:
+    - "--base"
+    - "${{ inputs.base }}"
+    - "--head"
+    - "${{ inputs.head }}"
+    - "--test-command"
+    - "${{ inputs.test-command }}"
+    - "--format"
+    - "${{ inputs.format }}"
+*** Add File: /root/ai-change-verifier/Dockerfile
+FROM python:3.12-slim
+WORKDIR /github/workspace
+COPY . /opt/ai-change-verifier
+RUN python -m pip install --no-cache-dir /opt/ai-change-verifier
+ENTRYPOINT ["ai-change-verifier"]
