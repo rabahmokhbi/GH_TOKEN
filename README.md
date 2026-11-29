@@ -2,6 +2,8 @@
 
 AI Change Verifier is an open-source CLI and GitHub Action that produces verification evidence for code changes. It identifies changed files, likely affected tests, sensitive paths, and test command results.
 
+The goal is to provide actionable evidence rather than generic AI-generated review text.
+
 ## Install
 
 ```bash
