@@ -32,3 +32,7 @@ ai-change-verifier --base HEAD^ --head HEAD --format json
       --test-command "pytest" \
       --output ai-change-verifier.md
 ```
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
