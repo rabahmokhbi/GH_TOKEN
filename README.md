@@ -38,7 +38,7 @@ The Action runs on your GitHub-hosted runner, so it can use the tools and depend
   with:
     python-version: "3.12"
 - run: python -m pip install -r requirements.txt
-- uses: rabahmokhbi/AI-Change-Verifier@main
+- uses: rabahmokhbi/pr-test-summary@main
   with:
     base: origin/${{ github.base_ref }}
     head: ${{ github.sha }}
@@ -50,8 +50,8 @@ Replace the dependency-install step and test command with the ones your project 
 ## Install for local use
 
 ```bash
-git clone https://github.com/rabahmokhbi/AI-Change-Verifier.git
-cd AI-Change-Verifier
+git clone https://github.com/rabahmokhbi/pr-test-summary.git
+cd pr-test-summary
 python -m pip install .
 ```
 
@@ -65,7 +65,7 @@ pr-test-summary --base HEAD^ --head HEAD --format json
 
 ## Help validate the idea
 
-Have you had a real pull request where AI-generated or hand-written code passed review but failed later? [Share what happened and how you caught it](https://github.com/rabahmokhbi/AI-Change-Verifier/issues/new?template=use-case-feedback.yml). Concrete examples help prioritize the next feature.
+Have you had a real pull request where AI-generated or hand-written code passed review but failed later? [Share what happened and how you caught it](https://github.com/rabahmokhbi/pr-test-summary/issues/new?template=use-case-feedback.yml). Concrete examples help prioritize the next feature.
 
 ## License
 
