@@ -1,4 +1,4 @@
-name: AI Change Verifier
+name: PR Test Summary
 
 on:
   pull_request:

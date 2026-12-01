@@ -12,7 +12,7 @@ from .report import report_markdown
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        prog="ai-change-verifier",
+        prog="pr-test-summary",
         description="Produce verification evidence for code changes.",
     )
     parser.add_argument("--base", default="HEAD^", help="Base git revision")

@@ -1,15 +1,15 @@
-# AI Change Verifier
+# PR Test Summary
 
-**Know whether your code change was actually tested.** AI Change Verifier is a small CLI and GitHub Action for pull requests. It summarizes changed files, points out likely related tests and sensitive paths, and can run a test command you configure.
+**See what changed and whether your configured tests passed.** PR Test Summary is a small CLI and GitHub Action that summarizes changed files, points out likely related tests and sensitive paths, and can run a test command you configure.
 
 It reports **PASS** when the configured test command succeeds, **FAIL** when it fails, and **UNVERIFIED** when no test command is configured. GitHub Actions gets a Markdown report in the job summary.
 
-> **Scope:** This tool does not generate tests or prove that code is correct. PASS means only that the configured command exited successfully.
+> **Scope:** This tool does not use AI, generate tests, or prove that code is correct. PASS means only that the configured command exited successfully.
 
 ## Example report
 
 ```markdown
-## AI Change Verifier
+## PR Test Summary
 
 **Comparing:** `origin/main` -> `HEAD`
 **Verification status: PASS**
@@ -58,9 +58,9 @@ python -m pip install .
 ## Use locally
 
 ```bash
-ai-change-verifier --base origin/main --head HEAD
-ai-change-verifier --base origin/main --head HEAD --test-command "pytest"
-ai-change-verifier --base HEAD^ --head HEAD --format json
+pr-test-summary --base origin/main --head HEAD
+pr-test-summary --base origin/main --head HEAD --test-command "pytest"
+pr-test-summary --base HEAD^ --head HEAD --format json
 ```
 
 ## Help validate the idea

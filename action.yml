@@ -1,6 +1,6 @@
-name: "AI Change Verifier"
-description: "Report verification evidence for pull request code changes"
-author: "AI Change Verifier"
+name: "PR Test Summary"
+description: "Summarize pull request changes and configured test results"
+author: "PR Test Summary contributors"
 inputs:
   base:
     description: "Base revision"
@@ -20,7 +20,7 @@ inputs:
 runs:
   using: "composite"
   steps:
-    - name: Run AI Change Verifier
+    - name: Run PR Test Summary
       shell: bash
       env:
         PYTHONPATH: ${{ github.action_path }}

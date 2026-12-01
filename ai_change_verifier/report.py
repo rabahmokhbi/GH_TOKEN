@@ -5,7 +5,7 @@ from .analyzer import Report
 
 def report_markdown(report: Report) -> str:
     lines = [
-        "## AI Change Verifier",
+        "## PR Test Summary",
         "",
         f"**Comparing:** `{report.base}` -> `{report.head}`",
         f"**Verification status: {report.verification_status}**",
