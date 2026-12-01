@@ -8,6 +8,9 @@ version = "0.1.0"
 description = "Verification evidence for AI-generated code changes"
 requires-python = ">=3.9"
 
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
 [project.scripts]
 ai-change-verifier = "ai_change_verifier.cli:main"
 

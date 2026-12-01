@@ -26,9 +26,32 @@ It reports **PASS** when the configured test command succeeds, **FAIL** when it 
 - **INFO** - Tests passed: Exit code: 0
 ```
 
-## Install
+## Quick start: GitHub Actions
+
+The Action runs on your GitHub-hosted runner, so it can use the tools and dependencies you have already installed. Check out full history so the base revision is available, install your project and test dependencies, then add:
+
+```yaml
+- uses: actions/checkout@v4
+  with:
+    fetch-depth: 0
+- uses: actions/setup-python@v5
+  with:
+    python-version: "3.12"
+- run: python -m pip install -r requirements.txt
+- uses: rabahmokhbi/GH_TOKEN@main
+  with:
+    base: origin/${{ github.base_ref }}
+    head: ${{ github.sha }}
+    test-command: pytest
+```
+
+Replace the dependency-install step and test command with the ones your project uses. The Action adds a Markdown report to the job summary. If you omit `test-command`, the status is **UNVERIFIED**.
+
+## Install for local use
 
 ```bash
+git clone https://github.com/rabahmokhbi/GH_TOKEN.git
+cd GH_TOKEN
 python -m pip install .
 ```
 
@@ -38,24 +61,6 @@ python -m pip install .
 ai-change-verifier --base origin/main --head HEAD
 ai-change-verifier --base origin/main --head HEAD --test-command "pytest"
 ai-change-verifier --base HEAD^ --head HEAD --format json
-```
-
-## GitHub Actions
-
-Set `AI_VERIFIER_TEST_COMMAND` to your test command in the repository's Actions variables. If unset, the report is **UNVERIFIED** and the workflow does not run tests.
-
-```yaml
-- uses: actions/checkout@v4
-  with:
-    fetch-depth: 0
-- run: python -m pip install .
-- run: |
-    ai-change-verifier \
-      --base "origin/${{ github.base_ref }}" \
-      --head "${{ github.sha }}" \
-      --test-command "pytest" \
-      --output ai-change-verifier.md \
-      --summary "$GITHUB_STEP_SUMMARY"
 ```
 
 ## Help validate the idea

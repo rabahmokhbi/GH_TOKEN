@@ -13,18 +13,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Run verifier
-        env:
-          AI_VERIFIER_TEST_COMMAND: ${{ vars.AI_VERIFIER_TEST_COMMAND }}
-        run: |
-          python -m pip install .
-          if [ -n "$AI_VERIFIER_TEST_COMMAND" ]; then
-            ai-change-verifier \
-              --base "origin/${{ github.base_ref }}" \
-              --head "${{ github.sha }}" \
-              --test-command "$AI_VERIFIER_TEST_COMMAND"
-          else
-            ai-change-verifier \
-              --base "origin/${{ github.base_ref }}" \
-              --head "${{ github.sha }}"
-          fi
+      - run: python -m pip install -e ".[test]"
+      - uses: ./
+        with:
+          base: origin/${{ github.base_ref }}
+          head: ${{ github.sha }}
+          test-command: python -m pytest

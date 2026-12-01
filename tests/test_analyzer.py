@@ -1,12 +1,33 @@
 from pathlib import Path
 import subprocess
 
-from ai_change_verifier.analyzer import analyze
+from ai_change_verifier.analyzer import ChangedFile, analyze, likely_test_files
 from ai_change_verifier.cli import main
 
 
 def git(repo: Path, *args: str) -> None:
     subprocess.run(["git", *args], cwd=repo, check=True, capture_output=True)
+
+
+def test_likely_test_files_uses_tracked_exact_names(tmp_path: Path) -> None:
+    git(tmp_path, "init")
+    git(tmp_path, "config", "user.email", "test@example.com")
+    git(tmp_path, "config", "user.name", "Test")
+    (tmp_path / "app.py").write_text("pass\n")
+    (tmp_path / "test_app.py").write_text("pass\n")
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "tests" / "app_test.py").write_text("pass\n")
+    (tmp_path / "tests" / "test_application.py").write_text("pass\n")
+    (tmp_path / ".venv").mkdir()
+    (tmp_path / ".venv" / "test_app.py").write_text("pass\n")
+    git(tmp_path, "add", "app.py", "test_app.py", "tests")
+    git(tmp_path, "commit", "-m", "initial")
+
+    results = likely_test_files(
+        tmp_path, [ChangedFile("app.py", "modified", 1, 0)]
+    )
+
+    assert results == ["test_app.py", "tests/app_test.py"]
 
 
 def test_analyze_reports_added_file_and_likely_test(
@@ -68,6 +89,7 @@ def test_test_command_success_is_pass(tmp_path: Path, monkeypatch, capsys) -> No
     assert report.verification_status == "PASS"
     assert report.test_exit_code == 0
     monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
     assert main(
         [
             "--base", base, "--head", head,
@@ -100,6 +122,7 @@ def test_test_command_failure_is_reported(tmp_path: Path, monkeypatch, capsys) -
     assert report.verification_status == "FAIL"
     assert report.test_exit_code == 3
     monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
     assert main(
         [
             "--base", base, "--head", head,

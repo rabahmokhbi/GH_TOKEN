@@ -18,20 +18,23 @@ inputs:
     required: false
     default: "markdown"
 runs:
-  using: "docker"
-  image: "Dockerfile"
-  args:
-    - "--base"
-    - "${{ inputs.base }}"
-    - "--head"
-    - "${{ inputs.head }}"
-    - "--test-command"
-    - "${{ inputs.test-command }}"
-    - "--format"
-    - "${{ inputs.format }}"
-*** Add File: /root/ai-change-verifier/Dockerfile
-FROM python:3.12-slim
-WORKDIR /github/workspace
-COPY . /opt/ai-change-verifier
-RUN python -m pip install --no-cache-dir /opt/ai-change-verifier
-ENTRYPOINT ["ai-change-verifier"]
+  using: "composite"
+  steps:
+    - name: Run AI Change Verifier
+      shell: bash
+      env:
+        PYTHONPATH: ${{ github.action_path }}
+        INPUT_BASE: ${{ inputs.base }}
+        INPUT_HEAD: ${{ inputs.head }}
+        INPUT_TEST_COMMAND: ${{ inputs.test-command }}
+        INPUT_FORMAT: ${{ inputs.format }}
+      run: |
+        args=(
+          --base "$INPUT_BASE"
+          --head "$INPUT_HEAD"
+          --format "$INPUT_FORMAT"
+        )
+        if [[ -n "$INPUT_TEST_COMMAND" ]]; then
+          args+=(--test-command "$INPUT_TEST_COMMAND")
+        fi
+        python -m ai_change_verifier "${args[@]}"

@@ -88,25 +88,29 @@ def is_source_file(path: str) -> bool:
 
 
 def likely_test_files(root: Path, files: Iterable[ChangedFile]) -> list[str]:
-    source_paths = [item.path for item in files if is_source_file(item.path)]
-    candidates: set[str] = set()
-    for path in source_paths:
-        source = Path(path)
-        stem = source.stem
-        patterns = (
-            f"test_{stem}",
-            f"{stem}_test",
-            f"{stem}.test",
-            f"{stem}.spec",
-            f"Test{stem}",
+    test_stems: set[str] = set()
+    for item in files:
+        if not is_source_file(item.path):
+            continue
+        stem = Path(item.path).stem.casefold()
+        test_stems.update(
+            {
+                f"test_{stem}",
+                f"{stem}_test",
+                f"{stem}.test",
+                f"{stem}.spec",
+                f"test{stem}",
+                f"{stem}test",
+            }
         )
-        for candidate in root.rglob("*"):
-            if not candidate.is_file():
-                continue
-            name = candidate.name
-            if any(pattern.lower() in name.lower() for pattern in patterns):
-                candidates.add(str(candidate.relative_to(root)))
-    return sorted(candidates)
+
+    if not test_stems:
+        return []
+
+    tracked_paths = run_git(root, "ls-files", "--cached").splitlines()
+    return sorted(
+        path for path in tracked_paths if Path(path).stem.casefold() in test_stems
+    )
 
 
 def analyze(root: Path, base: str, head: str, test_command: str | None = None) -> Report:
