@@ -1,13 +1,14 @@
 from __future__ import annotations
 
 from .analyzer import Report
+from .markdown import code_fence, code_span
 
 
 def report_markdown(report: Report) -> str:
     lines = [
         "## PR Test Summary",
         "",
-        f"**Comparing:** `{report.base}` -> `{report.head}`",
+        f"**Comparing:** {code_span(report.base)} -> {code_span(report.head)}",
         f"**Verification status: {report.verification_status}**",
         "",
         "### Changed files",
@@ -20,7 +21,8 @@ def report_markdown(report: Report) -> str:
         lines.append("|---|---|---:|---:|")
         for item in report.files:
             lines.append(
-                f"| {item.status} | `{item.path}` | {item.additions} | {item.deletions} |"
+                f"| {item.status} | {code_span(item.path, in_table=True)} "
+                f"| {item.additions} | {item.deletions} |"
             )
 
     lines.extend(["", "### Verification findings", ""])
@@ -33,6 +35,18 @@ def report_markdown(report: Report) -> str:
             )
 
     if report.test_result is not None:
-        lines.extend(["", "<details>", "<summary>Test output</summary>", "", "```text", report.test_result, "```", "</details>"])
+        fence = code_fence(report.test_result)
+        lines.extend(
+            [
+                "",
+                "<details>",
+                "<summary>Test output</summary>",
+                "",
+                f"{fence}text",
+                report.test_result,
+                fence,
+                "</details>",
+            ]
+        )
 
     return "\n".join(lines)

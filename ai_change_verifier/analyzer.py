@@ -6,6 +6,8 @@ import re
 import subprocess
 from typing import Iterable
 
+from .markdown import code_span
+
 
 @dataclass(frozen=True)
 class ChangedFile:
@@ -128,7 +130,7 @@ def analyze(root: Path, base: str, head: str, test_command: str | None = None) -
                     Finding(
                         "info",
                         "Likely affected tests",
-                        "Review these test files: " + ", ".join(f"`{path}`" for path in tests),
+                        "Review these test files: " + ", ".join(code_span(path) for path in tests),
                     )
                 )
             else:
@@ -149,7 +151,8 @@ def analyze(root: Path, base: str, head: str, test_command: str | None = None) -
                 Finding(
                     "warning",
                     "Sensitive paths changed",
-                    "Changes require focused review: " + ", ".join(f"`{path}`" for path in sensitive),
+                    "Changes require focused review: "
+                    + ", ".join(code_span(path) for path in sensitive),
                 )
             )
 
